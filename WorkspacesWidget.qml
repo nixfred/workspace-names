@@ -164,7 +164,12 @@ BarWidget {
         try {
           var arr = JSON.parse(this.text || "[]")
           var m = {}
-          for (var i = 0; i < arr.length; i++) m[String(arr[i].id)] = Number(arr[i].windows) || 0
+          for (var i = 0; i < arr.length; i++) {
+            var wsId = Number(arr[i].id)
+            if (isFinite(wsId) && wsId > 0 && Math.floor(wsId) === wsId) {
+              m[String(wsId)] = Number(arr[i].windows) || 0
+            }
+          }
           root.live = m
           // A live workspace the model has never heard of means the event
           // stream missed it. Heal the model, which the capsule and the click
@@ -199,7 +204,7 @@ BarWidget {
           for (var i = 0; i < arr.length; i++) {
             var client = arr[i] || {}
             var id = client.workspace ? Number(client.workspace.id) : 0
-            if (id < 1) continue   // specials only; any real workspace counts
+            if (!isFinite(id) || id < 1) continue   // specials/named without numeric id; any real workspace counts
             var label = String(client.class || client.initialClass || "App").trim()
             if (!label) label = "App"
             var key = String(id)
